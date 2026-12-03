@@ -341,6 +341,10 @@ function renderList(){
   const key={sc:x=>-(x.sc||0),sold:x=>-(x.sold||0),rep:x=>-(x.rep||0),cheap:x=>x.krw??1e9,pricey:x=>-(x.krw??0)}[so];
   r.sort((a,b)=>key(a)-key(b));
   if(gb){r.sort((a,b)=>(a.krw??0)-(b.krw??0)||key(a)-key(b))}
+  else if(so==='sc'&&!fg){/* 추천순: 한 상품군이 몰리지 않게 — 최근 10개 안에서 상품군별 비중 상한 */
+    const GK=['인형옷','키링','피규어','블라인드','무드등','지갑','쿠션','담요','슬리퍼','손난로','스퀴시','카드','인형'],gk=x=>GK.find(k=>(x.name||'').includes(k))||x.g;
+    const n=r.length,cnt={};r.forEach(x=>{const k=gk(x);cnt[k]=(cnt[k]||0)+1});const cap=g=>Math.max(1,Math.round(cnt[g]/n*10));
+    const out=[],rest=r.slice();while(rest.length){const win=out.slice(-9).map(gk);let i=rest.findIndex(x=>{const k=gk(x);return win.filter(y=>y===k).length<cap(k)});if(i<0)i=0;out.push(rest.splice(i,1)[0])}r=out}
   $('sum').textContent=`${num(r.length)}개 상품${items.length!==r.length?` (전체 ${num(items.length)}개 중)`:''}`;
   let lastB='';
   $('list').innerHTML=r.length?r.slice(0,shown).map((x,i)=>{const u=safeUrl(x.url);let h='';if(gb){const b=bandOf(x.krw??0)[0];if(b!==lastB){lastB=b;h=`<div class="bandh"><span>${esc(b)}</span><small>${num(r.filter(y=>bandOf(y.krw??0)[0]===b).length)}개</small></div>`}}const im=safeUrl(x.img);return h+`<article class="item${im?'':' noimg'}" style="--i:${i%12}">${im?`<a href="${esc(u||im)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img class="th" src="${esc(im)}_220x220.jpg" loading="lazy" referrerpolicy="no-referrer" alt=""></a>`:''}<div class="body">

@@ -7,6 +7,8 @@
 <link rel="preload" href="fonts/paperlogy-light.woff" as="font" type="font/woff" crossorigin>
 <style>
 @font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-light.woff") format("woff");font-weight:300;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-medium.woff") format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-bold.woff") format("woff");font-weight:700;font-display:swap}
 /* VOICE: a buyer's morning sheet — terse, numbers first, every item one tap from the supplier.
    IDEA: a wholesale market "시세판": today's keywords ranked like a ticker, then the stall list.
    PICTURE: the keyword ticker — ranked rows with signal bars from each source (sales, search, shopping, resale).
@@ -60,10 +62,10 @@ label.tg input{width:18px;height:18px;accent-color:var(--or)}
 .bands button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
 .rng{display:flex;gap:6px;align-items:center}.rng input{width:7.5em;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
 .bandh{grid-column:1/-1;margin:14px 0 2px;font-size:16px;display:flex;justify-content:space-between;border-bottom:2px solid var(--or);padding-bottom:4px}
-.bandh small{color:var(--mute);font-weight:400}
+.bandh small{color:var(--mute);font-weight:300}
 details.sg{border-top:1px solid var(--line);padding:8px 0}details.sg summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px;display:flex;gap:8px;align-items:center;list-style:none}
 details.sg summary::-webkit-details-marker{display:none}details.sg summary::after{content:"＋";margin-left:auto;color:var(--mute)}details.sg[open] summary::after{content:"－"}
-details.sg .tag{font-size:12px;font-weight:400;color:var(--mute)}
+details.sg .tag{font-size:12px;font-weight:300;color:var(--mute)}
 details.sg p{margin:4px 0 6px;font-size:13px;color:var(--mute)}
 .fbar{display:flex;gap:8px;width:100%}.fbar input{flex:1}
 .ftog{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;gap:6px;align-items:center}

@@ -210,6 +210,17 @@ select:focus,input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--soft
   .bnav a::after{content:"";position:absolute;top:6px;width:4px;height:4px;border-radius:50%;background:var(--or);opacity:0;transform:scale(0);transition:opacity .25s,transform .25s var(--ease)}
   .bnav a.on::after{opacity:1;transform:scale(1)}
 }
+[hidden]{display:none!important}
+.dlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 0 8px}
+.bar{grid-template-columns:6.5em minmax(0,1fr) 4.2em;margin:8px 0}
+.bar .t{position:relative;height:8px;border-radius:4px;background:var(--soft)}
+.bar .t::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.bar i{position:absolute;top:0;height:8px;border-radius:4px;transition:width .6s var(--ease)}
+.bar.up i{left:50%;background:light-dark(#1f9d62,#4fd394)}
+.bar.dn i{right:50%;background:light-dark(#e0553f,#ff8a7a)}
+.bar .nmb{color:var(--ink)}
+.bar .pc{text-align:right;font-weight:700;font-size:13px}
+.bar.up .pc{color:var(--ok)}.bar.dn .pc{color:var(--down)}.bar.eq .pc{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -292,9 +303,9 @@ function renderTrend(){
     <div><b>${esc(k.ko)}</b> <span class="zh">${esc(k.zh)}</span><div class="why">${esc(k.why)}</div>
     <div class="src">${(k.src||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></div>
     <span class="cnt">${(c=>c?num(c)+"개":"")(items.filter(x=>x.kw===k.ko).length)}</span></div>`).join(''):'<p class="empty">이 날짜의 키워드가 없어요.</p>';
-  const dl=t.datalab||[]; const mx=Math.max(1,...dl.map(d=>Math.max(d.last||0,d.prev||0)));
-  $('dl').innerHTML=dl.map(d=>{const ch=d.prev?Math.round((d.last-d.prev)/d.prev*100):0;
-    return `<div class="bar"><span>${esc(d.name)}</span><span class="t"><i style="width:${Math.max(2,(d.last||0)/mx*100).toFixed(1)}%"></i></span><span class="${ch>=0?'up':'dn'}" style="text-align:right">${ch>=0?'▲':'▼'} ${Math.abs(ch)}%</span></div>`}).join('')||'<p class="note">데이터 없음</p>';
+  const dl=(t.datalab||[]).map(d=>({...d,ch:d.prev?Math.round((d.last-d.prev)/d.prev*100):0})).sort((a,b)=>b.ch-a.ch);const mx=Math.max(5,...dl.map(d=>Math.abs(d.ch)));
+  $('dl').innerHTML=dl.length?`<div class="dlh"><span>오른 캐릭터 ${dl.filter(d=>d.ch>0).length}</span><span>내린 캐릭터 ${dl.filter(d=>d.ch<0).length}</span></div>`+dl.map(d=>{const w=(Math.sqrt(Math.abs(d.ch)/mx)*50).toFixed(1),c=d.ch>0?'up':d.ch<0?'dn':'eq';
+    return `<div class="bar ${c}"><span class="nmb">${esc(d.name)}</span><span class="t"><i style="width:${w}%"></i></span><span class="pc">${d.ch>0?'▲ ':d.ch<0?'▼ ':''}${Math.abs(d.ch)}%</span></div>`}).join(''):'<p class="note">데이터 없음</p>';
   $('rise').innerHTML=(t.rising||[]).map(r=>`<span class="chip">${esc(r.q)} <b>${esc(r.v)}</b></span>`).join('')||'<span class="note">데이터 없음</span>';
   let srcs=t.sources;
   if(!srcs){srcs=[];if(t.naver)srcs.push({name:'네이버쇼핑',region:'한국',role:'판매',items:t.naver.map(n=>({name:n.name,metric:won(n.price)+' · 리뷰 '+num(n.reviews)}))});

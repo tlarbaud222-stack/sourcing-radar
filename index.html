@@ -233,6 +233,14 @@ label.tg input{accent-color:var(--ink)}
 .kw:first-of-type{border-top:0}
 .bnav a::after{top:auto;bottom:5px}
 .tag.low{background:light-dark(#e8f6ee,#123222);color:var(--ok)}
+.ph{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;margin-bottom:12px}
+.pfold{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.pfold:hover{background:var(--soft)}
+.pfold::before{content:"";width:8px;height:8px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(2px) rotate(-135deg);transition:transform .35s var(--ease)}
+.pfold[aria-expanded=false]::before{transform:translateY(-2px) rotate(45deg)}
+.pbody{overflow:hidden}
+.panel.folded .ph{margin-bottom:0}
+.grid{align-items:start}
 </style>
 </head>
 <body>
@@ -398,6 +406,23 @@ document.addEventListener('click',e=>{const s=e.target.closest('details.sg>summa
 window.__slideBody=close=>{const f=document.getElementById('fbody');if(RED){f.hidden=close;return}
   if(close){const h=f.offsetHeight;const an=f.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:EASE});an.onfinish=()=>{f.hidden=true}}
   else{f.hidden=false;const h=f.offsetHeight;f.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:320,easing:EASE})}};
+}
+</script>
+<script>
+{/* fold / unfold whole panels */
+const EASE='cubic-bezier(.2,.8,.2,1)',RED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let saved={};try{saved=JSON.parse(localStorage.getItem('radar-fold')||'{}')}catch(e){}
+document.querySelectorAll('section.panel').forEach(p=>{const h=p.querySelector(':scope>h2');if(!h||!p.id)return;
+  const body=document.createElement('div');body.className='pbody';[...p.childNodes].filter(n=>n!==h).forEach(n=>body.appendChild(n));p.appendChild(body);
+  const b=document.createElement('button');b.type='button';b.className='pfold';b.setAttribute('aria-expanded','true');b.setAttribute('aria-label',h.textContent+' 접기');
+  h.classList.add('ph');h.appendChild(b);
+  const set=(open,anim)=>{b.setAttribute('aria-expanded',open);b.setAttribute('aria-label',h.textContent+(open?' 접기':' 펼치기'));p.classList.toggle('folded',!open);
+    if(!anim||RED){body.hidden=!open;return}
+    if(open){body.hidden=false;const H=body.offsetHeight;body.animate([{height:'0px',opacity:0},{height:H+'px',opacity:1}],{duration:340,easing:EASE})}
+    else{const H=body.offsetHeight;const a=body.animate([{height:H+'px',opacity:1},{height:'0px',opacity:0}],{duration:280,easing:EASE});a.onfinish=()=>{body.hidden=true}}};
+  if(saved[p.id]===false)set(false,false);
+  h.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';set(open,true);saved[p.id]=open;try{localStorage.setItem('radar-fold',JSON.stringify(saved))}catch(e){}});
+});
 }
 </script>
 </body>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1688 소싱 레이더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: a buyer's morning sheet — terse, numbers first, every item one tap from the supplier.
+   IDEA: a wholesale market "시세판": today's keywords ranked like a ticker, then the stall list.
+   PICTURE: the keyword ticker — ranked rows with signal bars from each source (sales, search, shopping, resale).
+   COLOUR and TYPE: 1688 orange as the one field colour, warm white ground, ink text; IBM Plex Sans KR, tabular numbers.
+   LAYOUT: ticker + market signals first; filters sticky above a dense product list; stacks to one column under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f5,#17130f);--card:light-dark(#fff,#211b16);--ink:light-dark(#1d1712,#f3ece5);--mute:light-dark(#6f645a,#b0a497);--line:light-dark(#ebe3db,#352c24);--or:#ff5a00;--orsoft:light-dark(#fff0e6,#3a2213);--ok:light-dark(#0f7a4a,#5fd39a);--down:light-dark(#b4261a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+.top{background:var(--or);color:#fff}
+.top h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
+.top p{margin:8px 0 0;opacity:.92;font-size:15px}
+.dates{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.dates button{flex:none;border:1.5px solid #ffffff80;background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.dates button[aria-pressed=true]{background:#fff;color:var(--or);border-color:#fff;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+h3{font-size:15px;margin:16px 0 8px;color:var(--mute);font-weight:500}
+.kw{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.kw:first-of-type{border-top:0}
+.kw .n{font-weight:700;color:var(--or);font-size:18px;text-align:center}
+.kw b{font-size:16px}
+.kw .why{font-size:13px;color:var(--mute);margin-top:2px}
+.kw .zh{font-size:12px;color:var(--mute)}
+.src{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--orsoft);color:var(--ink);white-space:nowrap}
+.chip.g{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.kw[aria-selected=true]{background:var(--orsoft);margin:0 -10px;padding-inline:10px;border-radius:8px}
+.cnt{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--or)}
+.bar .t{background:var(--line);border-radius:5px}
+.up{color:var(--ok)}.dn{color:var(--down)}
+.mini{list-style:none;margin:0;padding:0;font-size:14px}
+.mini li{padding:6px 0;border-top:1px dashed var(--line);display:flex;gap:8px;justify-content:space-between}
+.mini li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini small{color:var(--mute);white-space:nowrap}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+input[type=search]{flex:1 1 180px}
+label.tg{display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer}
+label.tg input{width:18px;height:18px;accent-color:var(--or)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.bands{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.bands::-webkit-scrollbar{display:none}
+.bands button{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.bands button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+.rng{display:flex;gap:6px;align-items:center}.rng input{width:7.5em;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+.bandh{grid-column:1/-1;margin:14px 0 2px;font-size:16px;display:flex;justify-content:space-between;border-bottom:2px solid var(--or);padding-bottom:4px}
+.bandh small{color:var(--mute);font-weight:400}
+details.sg{border-top:1px solid var(--line);padding:8px 0}details.sg summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px;display:flex;gap:8px;align-items:center;list-style:none}
+details.sg summary::-webkit-details-marker{display:none}details.sg summary::after{content:"＋";margin-left:auto;color:var(--mute)}details.sg[open] summary::after{content:"－"}
+details.sg .tag{font-size:12px;font-weight:400;color:var(--mute)}
+details.sg p{margin:4px 0 6px;font-size:13px;color:var(--mute)}
+.fbar{display:flex;gap:8px;width:100%}.fbar input{flex:1}
+.ftog{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;gap:6px;align-items:center}
+.ftog .arr{transition:transform .2s}.ftog[aria-expanded=true] .arr{transform:rotate(180deg)}
+#fcnt:not(:empty){background:var(--or);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px}
+.fbody{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;padding-top:8px;max-height:60vh;overflow-y:auto}
+.fbody[hidden]{display:none}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:10px}
+.summary{font-size:14px;color:var(--mute);margin:12px 0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.item .nm{font-weight:700;font-size:16px;line-height:1.3}
+.item .en{font-size:12.5px;color:var(--mute);line-height:1.35}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:22px}
+.price small{color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute)}
+.stats strong{display:block;color:var(--ink);font-size:15px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:0}
+.btn.p{background:var(--or);color:#fff}
+.btn.s{background:transparent;border:1px solid var(--line);color:var(--ink);flex:0 0 auto;padding:0 14px;font-weight:500}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.more{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.item{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+
+.bnav{display:none}
+@media(max-width:760px){
+  body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .band{padding:16px 12px}
+  .top{padding-top:18px;padding-bottom:12px}
+  .top h1{font-size:24px}
+  .top p{font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dates{margin-top:10px}.dates button{min-height:36px;padding:6px 12px;font-size:13px}
+  .grid{gap:12px}.panel{padding:14px;border-radius:12px}
+  h2{font-size:18px;margin-bottom:8px}
+  .kw{grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:9px 0}
+  .kw .n{font-size:16px}.kw b{font-size:15px}.kw .zh{display:none}.kw .why{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kw.hid{display:none}
+  .chip{font-size:11.5px;padding:2px 7px}
+  details.sg[data-m=closed]:not([open]){}
+  .filters{top:0;padding:8px 0;margin:0 -12px;padding-inline:12px}
+  .fbody{max-height:55vh}
+  .fbody select{flex:1 1 calc(50% - 4px)}
+  .rng{flex:1 1 100%}.rng input{flex:1;width:auto}
+  .list,.wlist{grid-template-columns:minmax(0,1fr);gap:8px}
+  .item{padding:12px;gap:4px;border-radius:10px}
+  .item .nm{font-size:15px}
+  .item .en{font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .price b{font-size:19px}
+  .stats{font-size:12px}.stats strong{font-size:14px;display:inline;margin-left:4px}
+  .stats span{display:flex;align-items:baseline;gap:2px}
+  .acts{padding-top:4px}.btn{min-height:42px;font-size:14px}
+  .wrow input{min-height:44px}
+  .wchip{font-size:13px}
+  .bnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:12px;text-decoration:none;color:var(--mute)}
+  .bnav a span{font-size:16px;line-height:1}
+  .bnav a.on{color:var(--or);font-weight:700}
+  html{scroll-padding-top:64px}
+}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <h1 id="title">오늘의 소싱 키워드</h1>
+  <p id="sub">한국·일본·중국의 판매, 검색, SNS, 리셀 신호를 모아 키워드를 고르고, 1688에서 상품을 매일 아침 모읍니다.</p>
+  <div class="dates" id="dates" role="group" aria-label="수집 날짜"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="grid">
+    <section class="panel" id="sec-kw" aria-labelledby="h-kw">
+      <h2 id="h-kw">트렌드 키워드</h2>
+      <div id="kws"><p class="empty">불러오는 중…</p></div><button type="button" class="more kwmore" id="kwmore" hidden>키워드 더 보기</button>
+    </section>
+    <section class="panel" id="sec-sig" aria-labelledby="h-sig">
+      <h2 id="h-sig">시장 신호</h2>
+      <details class="sg" open><summary>급상승 검색어 <span class="tag">구글 트렌드</span></summary><div class="src" id="rise" style="padding:6px 0"></div></details>
+      <details class="sg" id="dlbox"><summary>캐릭터 검색 추이 <span class="tag">네이버 · 최근 주 vs 4주 전</span></summary><div id="dl"></div></details>
+      <div id="srcs"></div>
+    </section>
+  </div>
+
+
+
+  <h2 id="sec-items" style="margin-top:28px">1688 상품</h2>
+  <div class="filters" role="search">
+    <div class="fbar"><input type="search" id="q" placeholder="상품명·영문 검색" aria-label="검색"><button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="fbody">필터 <span id="fcnt"></span><span class="arr" aria-hidden="true">▾</span></button></div>
+    <div class="fbody" id="fbody" hidden>
+    
+    <select id="fkw" aria-label="키워드"><option value="">키워드 전체</option></select>
+    <select id="fg" aria-label="상품군"><option value="">상품군 전체</option></select>
+    <select id="fch" aria-label="캐릭터"><option value="">캐릭터 전체</option></select>
+    <select id="fw" aria-label="관심 품목" hidden><option value="">관심 품목 전체</option></select>
+    <select id="sort" aria-label="정렬">
+      <option value="sc">추천순</option><option value="sold">판매량순</option><option value="rep">재구매율순</option><option value="cheap">가격 낮은순</option><option value="pricey">가격 높은순</option>
+    </select>
+    <label class="tg"><input type="checkbox" id="fnew">신상만</label>
+    <label class="tg"><input type="checkbox" id="fband">가격대별 묶어보기</label>
+    <div class="bands" id="bands" role="group" aria-label="원가 구간"></div>
+    <div class="rng"><input type="number" inputmode="numeric" id="pmin" placeholder="최소 원" aria-label="최소 원가(원)"><span>~</span><input type="number" inputmode="numeric" id="pmax" placeholder="최대 원" aria-label="최대 원가(원)"></div>
+    <label class="tg"><input type="checkbox" id="foff">정품 표기만</label>
+    <button type="button" class="ftog" id="freset" style="font-weight:500">초기화</button>
+  </div>
+  </div>
+  <p class="summary" id="sum"></p>
+  <div class="list" id="list"></div>
+  <button class="more" id="more" hidden>더 보기</button>
+  <p class="note">원가는 수집일 환율로 계산한 참고값이며 배송비·관세는 빠져 있어요. 판매량·재구매율·정품 표기는 1688에 표시된 값 그대로예요. 캐릭터 상품은 라이선스를 확인한 뒤 들여오세요.</p>
+</div></main>
+<nav class="bnav" aria-label="섹션 이동">
+  <a href="#sec-kw"><span aria-hidden="true">▲</span>키워드</a>
+  <a href="#sec-sig"><span aria-hidden="true">◎</span>신호</a>
+  <a href="#sec-items"><span aria-hidden="true">▦</span>상품</a>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const won=n=>n==null?'-':Math.round(n).toLocaleString('ko-KR')+'원';
+const num=n=>n==null?'-':Number(n).toLocaleString('ko-KR');
+let kwOpen=false,trends=[],cur=null,items=[],shown=60,selKw='',band=0;
+const BANDS=[['전체',0,Infinity],['~1천원',0,1000],['1천~3천',1000,3000],['3천~5천',3000,5000],['5천~1만',5000,10000],['1만원+',10000,Infinity]];
+const bandOf=k=>BANDS.slice(1).find(b=>k>=b[1]&&k<b[2])||BANDS[5];
+
+function renderDates(){
+  $('dates').innerHTML=trends.map(t=>`<button type="button" data-d="${esc(t.date)}" aria-pressed="${t.date===cur?.date}">${esc(t.date.slice(5).replace('-','/'))}${t.date===trends[0].date?' 오늘':''}</button>`).join('');
+}
+function renderTrend(){
+  const t=cur||{};
+  $('title').textContent=(t.date?t.date.slice(5).replace('-','월 ')+'일 ':'')+'소싱 키워드';
+  const kws=t.keywords||[];
+  const mob=matchMedia('(max-width:760px)').matches,lim=kwOpen||!mob?99:6;
+  $('kwmore').hidden=kws.length<=lim;$('kwmore').textContent=`키워드 ${kws.length-6}개 더 보기`;
+  $('kws').innerHTML=kws.length?kws.map((k,i)=>`<div class="kw${i>=lim?' hid':''}" role="button" tabindex="0" data-kw="${esc(k.ko)}" aria-selected="${selKw===k.ko}">
+    <span class="n">${i+1}</span>
+    <div><b>${esc(k.ko)}</b> <span class="zh">${esc(k.zh)}</span><div class="why">${esc(k.why)}</div>
+    <div class="src">${(k.src||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></div>
+    <span class="cnt">${(c=>c?num(c)+"개":"")(items.filter(x=>x.kw===k.ko).length)}</span></div>`).join(''):'<p class="empty">이 날짜의 키워드가 없어요.</p>';
+  const dl=t.datalab||[]; const mx=Math.max(1,...dl.map(d=>Math.max(d.last||0,d.prev||0)));
+  $('dl').innerHTML=dl.map(d=>{const ch=d.prev?Math.round((d.last-d.prev)/d.prev*100):0;
+    return `<div class="bar"><span>${esc(d.name)}</span><span class="t"><i style="width:${Math.max(2,(d.last||0)/mx*100).toFixed(1)}%"></i></span><span class="${ch>=0?'up':'dn'}" style="text-align:right">${ch>=0?'▲':'▼'} ${Math.abs(ch)}%</span></div>`}).join('')||'<p class="note">데이터 없음</p>';
+  $('rise').innerHTML=(t.rising||[]).map(r=>`<span class="chip">${esc(r.q)} <b>${esc(r.v)}</b></span>`).join('')||'<span class="note">데이터 없음</span>';
+  let srcs=t.sources;
+  if(!srcs){srcs=[];if(t.naver)srcs.push({name:'네이버쇼핑',region:'한국',role:'판매',items:t.naver.map(n=>({name:n.name,metric:won(n.price)+' · 리뷰 '+num(n.reviews)}))});
+    if(t.kream)srcs.push({name:'KREAM',region:'한국',role:'리셀',items:t.kream.map(n=>({name:n.name,metric:won(n.price)+' · 거래 '+num(n.trades),url:n.url}))})}
+  $('srcs').innerHTML=srcs.map((g,i)=>`<details class="sg"${i<2?' open':''}><summary>${esc(g.name)} <span class="tag">${esc(g.region||'')} · ${esc(g.role||'')}</span></summary>${g.note?`<p>${esc(g.note)}</p>`:''}
+    <ul class="mini">${(g.items||[]).slice(0,8).map(n=>{const u=safeUrl(n.url);return `<li><span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.name)}</a>`:esc(n.name)}</span><small>${esc(n.metric||'')}</small></li>`}).join('')}</ul></details>`).join('');
+}
+function fillSelect(id,vals,label){const s=$(id),v=s.value;s.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join('');s.value=vals.includes(v)?v:''}
+function renderList(){
+  const fw=$('fw').value,q=$('q').value.trim().toLowerCase(),fk=$('fkw').value,fg=$('fg').value,fc=$('fch').value,nw=$('fnew').checked,of=$('foff').checked,so=$('sort').value,gb=$('fband').checked;
+  const mn=Number($('pmin').value)||0,mx=$('pmax').value===''?Infinity:Number($('pmax').value),[,b0,b1]=BANDS[band];
+  let r=items.filter(x=>{const k=x.krw??0;return (!fw||x.w===fw)&&(!fk||x.kw===fk)&&(!fg||x.g===fg)&&(!fc||x.ch===fc)&&(!nw||x.new)&&(!of||x.off)&&k>=b0&&k<b1&&k>=mn&&k<=mx&&(!q||(x.name+' '+x.en+' '+x.kw).toLowerCase().includes(q))});
+  const key={sc:x=>-(x.sc||0),sold:x=>-(x.sold||0),rep:x=>-(x.rep||0),cheap:x=>x.krw??1e9,pricey:x=>-(x.krw??0)}[so];
+  r.sort((a,b)=>key(a)-key(b));
+  if(gb){r.sort((a,b)=>(a.krw??0)-(b.krw??0)||key(a)-key(b))}
+  $('sum').textContent=`${num(r.length)}개 상품${items.length!==r.length?` (전체 ${num(items.length)}개 중)`:''}`;
+  let lastB='';
+  $('list').innerHTML=r.length?r.slice(0,shown).map(x=>{const u=safeUrl(x.url);let h='';if(gb){const b=bandOf(x.krw??0)[0];if(b!==lastB){lastB=b;h=`<div class="bandh"><span>${esc(b)}</span><small>${num(r.filter(y=>bandOf(y.krw??0)[0]===b).length)}개</small></div>`}}return h+`<article class="item">
+    <div class="nm">${esc(x.name)}</div>
+    <div class="src"><span class="chip">${esc(x.kw)}</span><span class="chip g">${esc(x.g)}</span>${x.new?'<span class="chip">신상</span>':''}${x.off?'<span class="chip g">정품 표기</span>':''}</div>
+    <div class="en">${esc(x.en)}</div>
+    <div class="price"><b>¥${esc(x.cny)}</b><small>≈ ${won(x.krw)}</small></div>
+    <div class="stats"><span>판매<strong>${num(x.sold)}</strong></span><span>재구매<strong>${x.rep==null?'-':esc(x.rep)+'%'}</strong></span><span>최소주문<strong>${x.moq==null?'-':esc(x.moq)}</strong></span></div>
+    <div class="acts">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener">1688에서 보기</a><button class="btn s" type="button" data-copy="${esc(u)}">링크 복사</button>`:''}</div>
+  </article>`}).join(''):'<p class="empty">조건에 맞는 상품이 없어요.</p>';
+  $('more').hidden=r.length<=shown;updCount();
+}
+async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadDay(t){
+  cur=t;selKw='';$('fkw').value='';shown=60;renderDates();
+  items=[];renderTrend();$('list').innerHTML='<p class="empty">상품 불러오는 중…</p>';
+  try{items=await getJSON('data/items-'+t.date+'.json')}catch(e){$('list').innerHTML='<p class="empty">상품을 불러오지 못했어요.</p>';return}
+  fillSelect('fkw',[...new Set(items.map(x=>x.kw))],'키워드 전체');
+  fillSelect('fg',[...new Set(items.map(x=>x.g))].sort(),'상품군 전체');
+  fillSelect('fch',[...new Set(items.map(x=>x.ch))].sort(),'캐릭터 전체');
+  fillSelect('fw',[...new Set(items.map(x=>x.w).filter(Boolean))],'관심 품목 전체');
+  renderTrend();renderWatch();renderList();
+}
+function renderWatch(){}
+
+
+
+document.addEventListener('click',async e=>{
+  
+  const d=e.target.closest('[data-d]');if(d){const t=trends.find(x=>x.date===d.dataset.d);if(t)loadDay(t);return}
+  const k=e.target.closest('[data-kw]');if(k){selKw=selKw===k.dataset.kw?'':k.dataset.kw;$('fkw').value=selKw;shown=60;renderTrend();renderList();$('h-kw').scrollIntoView&&document.querySelector('.filters').scrollIntoView({behavior:'smooth'});return}
+  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='복사됨'}catch{c.textContent='복사 실패'}setTimeout(()=>c.textContent='링크 복사',1500)}
+});
+document.addEventListener('keydown',e=>{const k=e.target.closest?.('[data-kw]');if(k&&(e.key==='Enter'||e.key===' ')){e.preventDefault();k.click()}});
+$('bands').innerHTML=BANDS.map((b,i)=>`<button type="button" data-band="${i}" aria-pressed="${i===0}">${b[0]}</button>`).join('');
+$('bands').addEventListener('click',e=>{const b=e.target.closest('[data-band]');if(!b)return;band=+b.dataset.band;[...$('bands').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===band));shown=60;renderList()});
+['pmin','pmax'].forEach(id=>$(id).addEventListener('input',()=>{shown=60;renderList()}));
+['q','fkw','fg','fch','fw','sort','fnew','foff','fband'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{shown=60;if(id==='fkw'){selKw=$('fkw').value;renderTrend()}renderList()}));
+$('kwmore').addEventListener('click',()=>{kwOpen=true;renderTrend()});
+// mobile: start signal sources folded, highlight bottom nav
+if(matchMedia('(max-width:760px)').matches){new MutationObserver(()=>document.querySelectorAll('#srcs details.sg[open]').forEach(d=>{if(!d.dataset.m){d.open=false;d.dataset.m='1'}})).observe($('srcs'),{childList:true})}
+{const ids=['sec-kw','sec-sig','sec-items'],links=[...document.querySelectorAll('.bnav a')];
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-15% 0px -80% 0px'});
+ ids.forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})}
+$('ftog').addEventListener('click',()=>{const o=$('ftog').getAttribute('aria-expanded')==='true';$('ftog').setAttribute('aria-expanded',!o);$('fbody').hidden=o});
+$('freset').addEventListener('click',()=>{['fkw','fg','fch','fw','pmin','pmax'].forEach(id=>$(id).value='');$('sort').value='sc';['fnew','foff','fband'].forEach(id=>$(id).checked=false);band=0;[...$('bands').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===0));selKw='';shown=60;renderTrend();renderList()});
+function updCount(){const n=['fkw','fg','fch','fw'].filter(id=>$(id).value).length+(($('sort').value!=='sc')?1:0)+['fnew','foff','fband'].filter(id=>$(id).checked).length+(band?1:0)+(($('pmin').value||$('pmax').value)?1:0);$('fcnt').textContent=n?n:''}
+$('more').addEventListener('click',()=>{shown+=60;renderList()});
+
+(async()=>{
+  try{trends=await getJSON('data/index.json')}catch(e){trends=[]}
+  if(!Array.isArray(trends)||!trends.length){$('kws').innerHTML='<p class="empty">아직 수집된 데이터가 없어요.</p>';return}
+  trends.sort((a,b)=>a.date<b.date?1:-1);
+  loadDay(trends[0]);
+})();
+}
+</script>
+</body>
+</html>

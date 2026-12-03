@@ -221,6 +221,18 @@ select:focus,input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--soft
 .bar .nmb{color:var(--ink)}
 .bar .pc{text-align:right;font-weight:700;font-size:13px}
 .bar.up .pc{color:var(--ok)}.bar.dn .pc{color:var(--down)}.bar.eq .pc{color:var(--mute)}
+body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,.item .nm,.kw b,.wcard b,.tcard .nm{text-wrap:balance}
+p,.why,.note,.mini li span{text-wrap:pretty}
+
+.bnav a{gap:3px}.bnav svg{display:block}
+.bands{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+label.tg input{accent-color:var(--ink)}
+.dlh{font-weight:500}
+.kw,.kw[aria-selected=true]{border-radius:0;margin:0 -8px}
+.kw:first-of-type{border-top:0}
+.bnav a::after{top:auto;bottom:5px}
+.tag.low{background:light-dark(#e8f6ee,#123222);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -273,9 +285,9 @@ select:focus,input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--soft
   <p class="note">원가는 수집일 환율로 계산한 참고값이며 배송비·관세는 빠져 있어요. 판매량·재구매율·정품 표기는 1688에 표시된 값 그대로예요. 캐릭터 상품은 라이선스를 확인한 뒤 들여오세요.</p>
 </div></main>
 <nav class="bnav" aria-label="섹션 이동">
-  <a href="#sec-kw"><span aria-hidden="true">▲</span>키워드</a>
-  <a href="#sec-sig"><span aria-hidden="true">◎</span>신호</a>
-  <a href="#sec-items"><span aria-hidden="true">▦</span>상품</a>
+  <a href="#sec-kw"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>키워드</a>
+  <a href="#sec-sig"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>신호</a>
+  <a href="#sec-items"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>상품</a>
 </nav>
 
 <script>
@@ -294,7 +306,7 @@ function renderDates(){
 }
 function renderTrend(){
   const t=cur||{};
-  $('title').textContent=(t.date?t.date.slice(5).replace('-','월 ')+'일 ':'')+'소싱 키워드';
+  $('title').textContent=(t.date?(+t.date.slice(5,7))+'월 '+(+t.date.slice(8,10))+'일 ':'')+'소싱 키워드';
   const kws=t.keywords||[];
   const mob=matchMedia('(max-width:760px)').matches,lim=kwOpen||!mob?99:6;
   $('kwmore').hidden=kws.length<=lim;$('kwmore').textContent=`키워드 ${kws.length-6}개 더 보기`;
@@ -325,8 +337,8 @@ function renderList(){
   let lastB='';
   $('list').innerHTML=r.length?r.slice(0,shown).map((x,i)=>{const u=safeUrl(x.url);let h='';if(gb){const b=bandOf(x.krw??0)[0];if(b!==lastB){lastB=b;h=`<div class="bandh"><span>${esc(b)}</span><small>${num(r.filter(y=>bandOf(y.krw??0)[0]===b).length)}개</small></div>`}}const im=safeUrl(x.img);return h+`<article class="item${im?'':' noimg'}" style="--i:${i%12}">${im?`<a href="${esc(u||im)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img class="th" src="${esc(im)}_220x220.jpg" loading="lazy" referrerpolicy="no-referrer" alt=""></a>`:''}<div class="body">
     <div class="nm">${esc(x.name)}</div>
-    <div class="meta">${x.new?'<span class="tag new">신상</span>':''}${x.off?'<span class="tag">정품</span>':''}<span class="kwt">${esc(x.kw)}</span></div>
-    <div class="price"><b>¥${esc(x.cny)}</b><small>≈ ${won(x.krw)}</small></div>
+    <div class="meta">${x.alt?`<span class="tag low">${x.alt+1}곳 중 최저가</span>`:''}${x.new?'<span class="tag new">신상</span>':''}${x.off?'<span class="tag">정품</span>':''}<span class="kwt">${esc(x.kw)}</span></div>
+    <div class="price"><b>¥${esc(x.cny)}</b><small>≈ ${won(x.krw)}${x.alt&&x.hi>x.cny?` · 다른 곳 최고 ¥${esc(x.hi)}`:''}</small></div>
     <div class="stats"><span>판매 <b>${num(x.sold)}</b></span><span>재구매 <b>${x.rep==null?'-':esc(x.rep)+'%'}</b></span><span>최소주문 <b>${x.moq==null?'-':esc(x.moq)}</b></span></div></div>
     <div class="acts">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener">1688에서 보기</a><button class="btn s" type="button" data-copy="${esc(u)}" data-l="복사">복사</button>`:''}</div>
   </article>`}).join(''):'<p class="empty">조건에 맞는 상품이 없어요.</p>';
@@ -361,9 +373,9 @@ $('bands').addEventListener('click',e=>{const b=e.target.closest('[data-band]');
 $('kwmore').addEventListener('click',()=>{kwOpen=true;renderTrend()});
 // mobile: start signal sources folded, highlight bottom nav
 if(matchMedia('(max-width:760px)').matches){new MutationObserver(()=>document.querySelectorAll('#srcs details.sg[open]').forEach(d=>{if(!d.dataset.m){d.open=false;d.dataset.m='1'}})).observe($('srcs'),{childList:true})}
-{const ids=['sec-kw','sec-sig','sec-items'],links=[...document.querySelectorAll('.bnav a')];
- const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-15% 0px -80% 0px'});
- ids.forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})}
+{const ids=['sec-kw','sec-sig','sec-items'],links=[...document.querySelectorAll('.bnav a')];let tk=0;
+ const upd=()=>{tk=0;const y=innerHeight*.35;let cur=ids[0];ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=y)cur=id});links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
+ addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(upd)}},{passive:true});setTimeout(upd,300)}
 $('ftog').addEventListener('click',()=>{const o=$('ftog').getAttribute('aria-expanded')==='true';$('ftog').setAttribute('aria-expanded',!o);window.__slideBody?window.__slideBody(o):($('fbody').hidden=o)});
 $('freset').addEventListener('click',()=>{['fkw','fg','fch','fw','pmin','pmax'].forEach(id=>$(id).value='');$('sort').value='sc';['fnew','foff','fband'].forEach(id=>$(id).checked=false);band=0;[...$('bands').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===0));selKw='';shown=60;renderTrend();renderList()});
 function updCount(){const n=['fkw','fg','fch','fw'].filter(id=>$(id).value).length+(($('sort').value!=='sc')?1:0)+['fnew','foff','fband'].filter(id=>$(id).checked).length+(band?1:0)+(($('pmin').value||$('pmax').value)?1:0);$('fcnt').textContent=n?n:''}

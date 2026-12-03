@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1688 소싱 레이더</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="preload" href="fonts/paperlogy-light.woff" as="font" type="font/woff" crossorigin>
 <style>
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-light.woff") format("woff");font-weight:300;font-display:swap}
 /* VOICE: a buyer's morning sheet — terse, numbers first, every item one tap from the supplier.
    IDEA: a wholesale market "시세판": today's keywords ranked like a ticker, then the stall list.
    PICTURE: the keyword ticker — ranked rows with signal bars from each source (sales, search, shopping, resale).
-   COLOUR and TYPE: 1688 orange as the one field colour, warm white ground, ink text; IBM Plex Sans KR, tabular numbers.
+   COLOUR and TYPE: 1688 orange as the one field colour, warm white ground, ink text; Paperlogy Light (user font), tabular numbers.
    LAYOUT: ticker + market signals first; filters sticky above a dense product list; stacks to one column under 760px. */
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f5,#17130f);--card:light-dark(#fff,#211b16);--ink:light-dark(#1d1712,#f3ece5);--mute:light-dark(#6f645a,#b0a497);--line:light-dark(#ebe3db,#352c24);--or:#ff5a00;--orsoft:light-dark(#fff0e6,#3a2213);--ok:light-dark(#0f7a4a,#5fd39a);--down:light-dark(#b4261a,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 "Paperlogy",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 a{color:inherit}
 .band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
 .top{background:var(--or);color:#fff}

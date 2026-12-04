@@ -246,13 +246,15 @@ label.tg input{accent-color:var(--ink)}
 .pbody{overflow:hidden}
 .panel.folded .ph{margin-bottom:0}
 .grid{align-items:start}
+.upd{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:13px;color:var(--mute)}.upd:empty{display:none}.upd .dot{width:7px;height:7px;border-radius:50%;background:#2fb36d;flex:none}
 </style>
 </head>
 <body>
 <header class="top band"><div class="wrap">
   <div class="eyebrow">1688 Sourcing Radar</div>
   <h1 id="title">오늘의 소싱 키워드</h1>
-  <p id="sub">한국·일본·중국의 판매, 검색, SNS, 리셀 신호를 모아 키워드를 고르고, 1688에서 상품을 매일 아침 모읍니다.</p>
+  <p class="upd" id="upd" role="status"></p>
+  <p id="sub">한국·일본·중국의 판매, 검색, SNS, 리셀 신호를 모아 키워드를 고르고, 1688에서 상품을 모읍니다.</p>
   <div class="dates" id="dates" role="group" aria-label="수집 날짜"></div>
 </div></header>
 
@@ -320,6 +322,7 @@ function renderDates(){
 function renderTrend(){
   const t=cur||{};
   $('title').textContent=(t.date?(+t.date.slice(5,7))+'월 '+(+t.date.slice(8,10))+'일 ':'')+'소싱 키워드';
+  {const r=t.ranAt?new Date(t.ranAt):null;$('upd').innerHTML=r&&!isNaN(r)?`<span class="dot"></span>마지막 업데이트 ${r.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}
   const kws=t.keywords||[];
   const mob=matchMedia('(max-width:760px)').matches,lim=kwOpen||!mob?99:6;
   $('kwmore').hidden=kws.length<=lim;$('kwmore').textContent=`키워드 ${kws.length-6}개 더 보기`;

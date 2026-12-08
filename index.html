@@ -367,7 +367,9 @@ async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)thr
 async function loadDay(t){
   cur=t;selKw='';$('fkw').value='';shown=60;renderDates();
   items=[];renderTrend();$('list').innerHTML='<p class="empty">상품 불러오는 중…</p>';
-  try{items=await getJSON('data/items-'+t.date+'.json')}catch(e){$('list').innerHTML='<p class="empty">상품을 불러오지 못했어요.</p>';return}
+  try{items=await getJSON('data/items-'+t.date+'.json')}catch(e){
+    items=[];for(let i=1;i<=20;i++){try{items=items.concat(await getJSON('data/items-'+t.date+'-p'+i+'.json'))}catch(_){break}}
+    if(!items.length){const prev=trends.find(x=>x.date<t.date);$('list').innerHTML='<p class="empty">'+(+t.date.slice(5,7))+'월 '+(+t.date.slice(8,10))+'일 상품은 아직 올라오는 중이에요.'+(prev?' 위 날짜에서 '+(+prev.date.slice(5,7))+'/'+(+prev.date.slice(8,10))+'을 눌러 이전 상품을 볼 수 있어요.':'')+'</p>';return}}
   fillSelect('fkw',[...new Set(items.map(x=>x.kw))],'키워드 전체');
   fillSelect('fg',[...new Set(items.map(x=>x.g))].sort(),'상품군 전체');
   fillSelect('fch',[...new Set(items.map(x=>x.ch))].sort(),'캐릭터 전체');
